@@ -14,28 +14,37 @@ def create_index_to_search(nb):
 
 def calculate_letter_ratio(wordList, index_to_search):
     total_words_lenght = 0
-    search_till_nb = create_index_to_search(index_to_search)
     apparition_letter_dict = {}
     for word in wordList:
         total_words_lenght += len(word)
         fist_letter = word[0]
         last_letter = word[-1]
-
         for index, letter in enumerate(word):
             count_letter_backward = 0
-            print("letter", letter)
             if letter in apparition_letter_dict:
-                print(apparition_letter_dict)
-                print("tooooooo", letter)
-
                 apparition_letter_dict[letter]["letter_predictability"]["0"] += 1
-                print(apparition_letter_dict)
             else:
-                apparition_letter_dict[letter] = {"start": 0, "end": 0, "letter_predictability" : search_till_nb}
+                apparition_letter_dict[letter] = {"start": 0, "end": 0, "letter_predictability" : create_index_to_search(index_to_search)}
 
-            while count_letter_backward < index_to_search:
+            print(" ")
+            print(apparition_letter_dict, index_to_search)
+            print(" ")
+            while count_letter_backward < index_to_search - 1:
                 if index > count_letter_backward:
+                    letter_backward = word[index - count_letter_backward - 1]
+                    letter_predictability_index = -count_letter_backward - 1
+                    print(letter_predictability_index)
+
+                    if letter_backward in apparition_letter_dict[letter]["letter_predictability"][str(letter_predictability_index)]:
+                        apparition_letter_dict[letter]["letter_predictability"][str(letter_predictability_index)][letter_backward]["count"] += 1
+
+                    else:
+                        apparition_letter_dict[letter]["letter_predictability"][str(letter_predictability_index)][letter_backward] = { "count" : 1 }
+
+                else:
+                    count_letter_backward += 1
                     break
+
                 count_letter_backward += 1
 
         if fist_letter in apparition_letter_dict:
@@ -55,6 +64,7 @@ def calculate_letter_ratio(wordList, index_to_search):
     return apparition_letter_dict
 
 if __name__ == '__main__':
+    french_word1 = ["chat", "chien", "oiseau", "maison", "arbre", "voiture"]
     french_word = ["chata"]
-    ratio = calculate_letter_ratio(french_word, 2)
+    ratio = calculate_letter_ratio(french_word, 3)
     print(ratio)
