@@ -1,5 +1,4 @@
 import json
-from collections import defaultdict
 
 
 def get_array_from_txt():
@@ -17,7 +16,6 @@ def prepare_dico(dico_data, tab_words, index_accurate):
         for index_letter in range(0, len(word)):
             set_up_dico(dico_data, word, index_letter + 1 - index_accurate, 1, index_accurate)
             index_letter += 1
-    return
 
 
 def set_up_dico(dico, word, index_word, index_accurate_current, index_accurate):
@@ -45,7 +43,3 @@ if __name__ == '__main__':
         dico_data = json.load(dico)
     prepare_dico(dico_data, array_words, 3)
     print(dico_data)
-
-'''
-
-'''
