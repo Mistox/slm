@@ -2,7 +2,7 @@ def get_array_from_txt(path):
     f = open(path, "r")
     tab_word = []
     for x in f:
-        clean_word = x.strip()
+        clean_word = x.strip().lower()
         tab_word.append(clean_word)
     return tab_word
 
@@ -40,7 +40,7 @@ def calculate_letter_ratio(word_list, index_to_search):
                         if count_letter_backward == index_to_search - 2:
                             data_to_add[letter_backward] = {"count": 1}
                         else:
-                            data_to_add[letter_backward] = {"count": 1, "next_letter_proba": {}}
+                            data_to_add[letter_backward] = {"count": 1, "pourcent":0,"next_letter_proba": {}}
 
                 else:
                     count_letter_backward += 1
@@ -60,7 +60,7 @@ def calculate_letter_ratio(word_list, index_to_search):
 
     for letter in apparition_letter_dict:
         apparition_letter_dict[letter]["letter_predictability"]["0"] = \
-        apparition_letter_dict[letter]["letter_predictability"]["0"] * 100 / total_words_lenght
+            apparition_letter_dict[letter]["letter_predictability"]["0"] * 100 / total_words_lenght
 
     word_list_len = len(word_list)
 
@@ -72,8 +72,33 @@ def calculate_letter_ratio(word_list, index_to_search):
             apparition_letter_dict[letter]["end"] = data["end"] * 100 / word_list_len
 
     apparition_letter_dict = dict(sorted(apparition_letter_dict.items()))
+
+    for key in apparition_letter_dict:
+        total = 0
+        for key2 in apparition_letter_dict[key]["letter_predictability"]["-1"]:
+            total += apparition_letter_dict[key]["letter_predictability"]["-1"][key2]["count"]
+        for key2 in apparition_letter_dict[key]["letter_predictability"]["-1"]:
+            apparition_letter_dict[key]["letter_predictability"]["-1"][key2]["pourcent"] = apparition_letter_dict[key]["letter_predictability"]["-1"][key2]["count"] * 100 / total
     return apparition_letter_dict
 
+
+def generate_word(ratio):
+    generated_word = ""
+    end = 0
+    randomEnd = random.randint(0, 100000000000000000)
+    total = 0
+    for key in ratio:
+        total += ratio[key]["end"]
+        if ratio[key]["end"] > 0:
+            print(randomEnd, ratio[key]["end"] * 100000000000000000, end)
+            end += ratio[key]["end"] * 100000000000000000
+            if end >= randomEnd:
+                generated_word += key
+                print("toto")
+                print(generated_word)
+                break
+
+    print(total)
 
 if __name__ == '__main__':
     french_word = ["chta", "xhta"]
