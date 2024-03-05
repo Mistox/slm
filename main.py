@@ -36,10 +36,15 @@ def set_up_dico(dico, word, index_word, index_accurate_current, index_accurate):
         return set_up_dico(dico[word[index_word]], word, index_word + 1, index_accurate_current + 1, index_accurate)
 
 
+def save_data(dico_data):
+    with open('Data/data_clean.json', 'w') as f:
+        json.dump(dico_data, f)
+
+
 if __name__ == '__main__':
     array_words = get_array_from_txt()
-    dico_data = -1
     with open('Data/data_clean.json', 'r') as dico:
         dico_data = json.load(dico)
     prepare_dico(dico_data, array_words, 3)
+    save_data(dico_data)
     print(dico_data)
