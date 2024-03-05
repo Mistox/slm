@@ -37,7 +37,6 @@ def calculate_letter_ratio(word_list, index_to_search):
                     if letter_backward in data_to_add:
                         data_to_add[letter_backward]["count"] += 1
                     else:
-                        print(count_letter_backward ==  index_to_search - 2)
                         if count_letter_backward == index_to_search - 2:
                             data_to_add[letter_backward] = {"count": 1}
                         else:
