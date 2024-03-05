@@ -82,53 +82,65 @@ def calculate_letter_ratio(word_list, index_to_search):
             total += apparition_letter_dict[key]["letter_predictability"]["-1"][key2]["count"]
         for key2 in apparition_letter_dict[key]["letter_predictability"]["-1"]:
             apparition_letter_dict[key]["letter_predictability"]["-1"][key2]["pourcent"] = \
-            apparition_letter_dict[key]["letter_predictability"]["-1"][key2]["count"] * 100 / total
+                apparition_letter_dict[key]["letter_predictability"]["-1"][key2]["count"] * 100 / total
     return apparition_letter_dict
 
 
 def generate_word(ratio, index_to_search):
-    generated_word = ""
+    generated_word_in_progress, key = add_first_letter(ratio)
+
+    letter_proba = 0
+    data_to_search = ratio[key]["letter_predictability"]["-1"]
+    last_keys = [key]
+
+    return add_next_letters(key, data_to_search, last_keys, letter_proba, generated_word_in_progress, index_to_search)
+
+def add_first_letter(ratio):
+    generated_word_in_progress = ""
     end = 0
     randomEnd = random.randint(0, 100000000000000000)
     for key in ratio:
         if ratio[key]["end"] > 0:
             end += ratio[key]["end"] * 1000000000000000
             if end >= randomEnd:
-                generated_word += key
-                random_proba = random.randint(0, 100000000000000000)
-                letter_proba = 0
-                i = 0
-                data_to_search = ratio[key]["letter_predictability"]["-1"]
+                generated_word_in_progress += key
+                return generated_word_in_progress, key
+def add_next_letter(data_to_search, last_keys, letter_proba, generated_word_in_progress, index_to_search):
+    random_proba = random.randint(0, 100000000000000000)
+    i = 0
 
-                end_loop = "false"
-                loop = 0
-                last_keys = [key]
+    while i < index_to_search:
+        i += 1
+        for key in data_to_search:
+            letter_proba += data_to_search[key]["pourcent"] * 1000000000000000
+            if letter_proba >= random_proba:
+                generated_word_in_progress += key
+                if i < index_to_search - 1:
+                    data_to_search = data_to_search[key]["next_letter_proba"]
+                last_keys.append(key)
+                break
+        if len(last_keys) > 2:
+            break
 
-                while end_loop == "false" and loop < 2:
+    return [last_keys, generated_word_in_progress]
 
-                    while i < index_to_search:
-                        i += 1
-                        for key2 in data_to_search:
-                            letter_proba += data_to_search[key2]["pourcent"] * 1000000000000000
-                            if letter_proba >= random_proba:
-                                generated_word += key2
-                                if i < index_to_search - 1:
-                                    data_to_search = data_to_search[key2]["next_letter_proba"]
-                                last_keys.append(key2)
-                                break
-                        if len(last_keys) > 2:
-                            break
 
-                    data_to_search = ratio[last_keys[1]]["letter_predictability"]["-1"]
-                    last_keys = last_keys[1:3]
-                    i = 0
-                    start = 0
-                    start_random = random.randint(0, 100000000000000000)
-                    if ratio[key]["start"] > 0:
-                        start += ratio[key]["start"] * 1000000000000000
-                        if start >= start_random:
-                            generated_word += key
-                            return "".join(reversed(generated_word))
+def add_next_letters(key, data_to_search, last_keys, letter_proba, generated_word_in_progress, index_to_search):
+    while True:
+        last_keys, generated_word_in_progress = add_next_letter(data_to_search, last_keys, letter_proba,
+                                                                generated_word_in_progress, index_to_search)
+
+        data_to_search = ratio[last_keys[1]]["letter_predictability"]["-1"]
+        last_keys = last_keys[1:3]
+
+        start = 0
+        start_random = random.randint(0, 100000000000000000)
+        if ratio[key]["start"] > 0:
+            start += ratio[key]["start"] * 1000000000000000
+            letter_should_start = start >= start_random
+            if letter_should_start:
+                generated_word_in_progress += key
+                return "".join(reversed(generated_word_in_progress))
 
 
 def display_100_words(dic, index):
@@ -136,11 +148,11 @@ def display_100_words(dic, index):
         print(generate_word(dic, index))
 
 
-
 if __name__ == '__main__':
     french_word = ["chta", "xhta"]
     french_word1 = get_array_from_txt("Data/data.txt")
     index_to_search = 2  # ne pas changer
     ratio = calculate_letter_ratio(french_word1, index_to_search)
+    print(ratio)
     generated_word = generate_word(ratio, index_to_search)
-    display_100_words(ratio, index_to_search)
+    #display_100_words(ratio, index_to_search)
