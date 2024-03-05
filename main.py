@@ -1,3 +1,6 @@
+import random
+
+
 def get_array_from_txt(path):
     f = open(path, "r")
     tab_word = []
@@ -40,7 +43,7 @@ def calculate_letter_ratio(word_list, index_to_search):
                         if count_letter_backward == index_to_search - 2:
                             data_to_add[letter_backward] = {"count": 1}
                         else:
-                            data_to_add[letter_backward] = {"count": 1, "pourcent":0,"next_letter_proba": {}}
+                            data_to_add[letter_backward] = {"count": 1, "pourcent": 0, "next_letter_proba": {}}
 
                 else:
                     count_letter_backward += 1
@@ -78,30 +81,66 @@ def calculate_letter_ratio(word_list, index_to_search):
         for key2 in apparition_letter_dict[key]["letter_predictability"]["-1"]:
             total += apparition_letter_dict[key]["letter_predictability"]["-1"][key2]["count"]
         for key2 in apparition_letter_dict[key]["letter_predictability"]["-1"]:
-            apparition_letter_dict[key]["letter_predictability"]["-1"][key2]["pourcent"] = apparition_letter_dict[key]["letter_predictability"]["-1"][key2]["count"] * 100 / total
+            apparition_letter_dict[key]["letter_predictability"]["-1"][key2]["pourcent"] = \
+            apparition_letter_dict[key]["letter_predictability"]["-1"][key2]["count"] * 100 / total
     return apparition_letter_dict
 
 
-def generate_word(ratio):
+def generate_word(ratio, index_to_search):
     generated_word = ""
     end = 0
     randomEnd = random.randint(0, 100000000000000000)
-    total = 0
     for key in ratio:
-        total += ratio[key]["end"]
         if ratio[key]["end"] > 0:
-            print(randomEnd, ratio[key]["end"] * 100000000000000000, end)
-            end += ratio[key]["end"] * 100000000000000000
+            end += ratio[key]["end"] * 1000000000000000
             if end >= randomEnd:
                 generated_word += key
-                print("toto")
-                print(generated_word)
-                break
+                random_proba = random.randint(0, 100000000000000000)
+                letter_proba = 0
+                i = 0
+                data_to_search = ratio[key]["letter_predictability"]["-1"]
 
-    print(total)
+                end_loop = "false"
+                loop = 0
+                last_keys = [key]
+
+                while end_loop == "false" and loop < 2:
+
+                    while i < index_to_search:
+                        i += 1
+                        for key2 in data_to_search:
+                            letter_proba += data_to_search[key2]["pourcent"] * 1000000000000000
+                            if letter_proba >= random_proba:
+                                generated_word += key2
+                                if i < index_to_search - 1:
+                                    data_to_search = data_to_search[key2]["next_letter_proba"]
+                                last_keys.append(key2)
+                                break
+                        if len(last_keys) > 2:
+                            break
+
+                    data_to_search = ratio[last_keys[1]]["letter_predictability"]["-1"]
+                    last_keys = last_keys[1:3]
+                    i = 0
+                    start = 0
+                    start_random = random.randint(0, 100000000000000000)
+                    if ratio[key]["start"] > 0:
+                        start += ratio[key]["start"] * 1000000000000000
+                        if start >= start_random:
+                            generated_word += key
+                            return "".join(reversed(generated_word))
+
+
+def display_100_words(dic, index):
+    for i in range(0, 100):
+        print(generate_word(dic, index))
+
+
 
 if __name__ == '__main__':
     french_word = ["chta", "xhta"]
     french_word1 = get_array_from_txt("Data/data.txt")
-    ratio = calculate_letter_ratio(french_word1, 2)
-    print(ratio)
+    index_to_search = 2  # ne pas changer
+    ratio = calculate_letter_ratio(french_word1, index_to_search)
+    generated_word = generate_word(ratio, index_to_search)
+    display_100_words(ratio, index_to_search)
