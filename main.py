@@ -6,11 +6,6 @@ def get_array_from_txt(path):
         tab_word.append(clean_word)
     return tab_word
 
-def create_index_to_search(nb):
-    index_to_search = {"0": 1}
-    for i in range(nb - 1):
-        index_to_search[str(-i - 1)] = {}
-    return index_to_search
 
 def calculate_letter_ratio(word_list, index_to_search):
     total_words_lenght = 0
@@ -24,19 +19,29 @@ def calculate_letter_ratio(word_list, index_to_search):
             if letter in apparition_letter_dict:
                 apparition_letter_dict[letter]["letter_predictability"]["0"] += 1
             else:
-                apparition_letter_dict[letter] = {"start": 0, "end": 0, "letter_predictability" : create_index_to_search(index_to_search)}
+                apparition_letter_dict[letter] = {"start": 0, "end": 0, "letter_predictability": {"0": 1, "-1": {}}}
 
             while count_letter_backward < index_to_search - 1:
                 if index > count_letter_backward:
                     letter_backward = word[index - count_letter_backward - 1]
-                    letter_predictability_index = -count_letter_backward - 1
-                    print(letter_predictability_index)
+                    data_to_add = apparition_letter_dict[letter]["letter_predictability"][str("-1")]
 
-                    if letter_backward in apparition_letter_dict[letter]["letter_predictability"][str(letter_predictability_index)]:
-                        apparition_letter_dict[letter]["letter_predictability"][str(letter_predictability_index)][letter_backward]["count"] += 1
+                    if count_letter_backward > 0:
+                        i = 0
+                        temp_data = apparition_letter_dict[letter]["letter_predictability"]["-1"]
+                        while i < count_letter_backward:
+                            temp_data = temp_data[word[index - i - 1]]["next_letter_proba"]
+                            i += 1
+                        data_to_add = temp_data
 
+                    if letter_backward in data_to_add:
+                        data_to_add[letter_backward]["count"] += 1
                     else:
-                        apparition_letter_dict[letter]["letter_predictability"][str(letter_predictability_index)][letter_backward] = { "count" : 1 }
+                        print(count_letter_backward ==  index_to_search - 2)
+                        if count_letter_backward == index_to_search - 2:
+                            data_to_add[letter_backward] = {"count": 1}
+                        else:
+                            data_to_add[letter_backward] = {"count": 1, "next_letter_proba": {}}
 
                 else:
                     count_letter_backward += 1
@@ -55,7 +60,8 @@ def calculate_letter_ratio(word_list, index_to_search):
             apparition_letter_dict[last_letter]["end"] = 1
 
     for letter in apparition_letter_dict:
-        apparition_letter_dict[letter]["letter_predictability"]["0"] = apparition_letter_dict[letter]["letter_predictability"]["0"] * 100 / total_words_lenght
+        apparition_letter_dict[letter]["letter_predictability"]["0"] = \
+        apparition_letter_dict[letter]["letter_predictability"]["0"] * 100 / total_words_lenght
 
     word_list_len = len(word_list)
 
@@ -66,12 +72,12 @@ def calculate_letter_ratio(word_list, index_to_search):
         if data["end"] > 0:
             apparition_letter_dict[letter]["end"] = data["end"] * 100 / word_list_len
 
-
     apparition_letter_dict = dict(sorted(apparition_letter_dict.items()))
     return apparition_letter_dict
 
+
 if __name__ == '__main__':
-    french_word = ["chat", "chien", "oiseau", "maison", "arbre", "voiture"]
+    french_word = ["chta", "xhta"]
     french_word1 = ["chat"]
-    ratio = calculate_letter_ratio(french_word, 3)
+    ratio = calculate_letter_ratio(french_word, 4)
     print(ratio)
