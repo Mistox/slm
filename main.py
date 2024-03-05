@@ -78,6 +78,6 @@ def calculate_letter_ratio(word_list, index_to_search):
 
 if __name__ == '__main__':
     french_word = ["chta", "xhta"]
-    french_word1 = ["chat"]
-    ratio = calculate_letter_ratio(french_word, 4)
+    french_word1 = get_array_from_txt("Data/data.txt")
+    ratio = calculate_letter_ratio(french_word1, 2)
     print(ratio)
