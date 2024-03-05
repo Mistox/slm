@@ -10,11 +10,11 @@ def get_array_from_txt(path):
     return tab_word
 
 
-def calculate_letter_ratio(word_list, index_to_search):
-    total_words_lenght = 0
+def calculate_letter_predictability(word_list, index_to_search):
+    total_words_length = 0
     apparition_letter_dict = {}
     for word in word_list:
-        total_words_lenght += len(word)
+        total_words_length += len(word)
         fist_letter = word[0]
         last_letter = word[-1]
         for index, letter in enumerate(word):
@@ -51,12 +51,12 @@ def calculate_letter_ratio(word_list, index_to_search):
 
                 count_letter_backward += 1
 
-        apparition_letter_dict = count_start_letter(apparition_letter_dict,fist_letter)
+        apparition_letter_dict = count_start_letter(apparition_letter_dict, fist_letter)
         apparition_letter_dict = count_last_letter(apparition_letter_dict, last_letter)
 
     for letter in apparition_letter_dict:
         apparition_letter_dict[letter]["letter_predictability"]["0"] = \
-            apparition_letter_dict[letter]["letter_predictability"]["0"] * 100 / total_words_lenght
+            apparition_letter_dict[letter]["letter_predictability"]["0"] * 100 / total_words_length
 
     word_list_len = len(word_list)
     apparition_letter_dict = make_principal_statistics(apparition_letter_dict, word_list_len)
@@ -67,6 +67,7 @@ def calculate_letter_ratio(word_list, index_to_search):
 
     return apparition_letter_dict
 
+
 def count_start_letter(apparition_letter_dict, fist_letter):
     if fist_letter in apparition_letter_dict:
         apparition_letter_dict[fist_letter]["start"] += 1
@@ -74,12 +75,14 @@ def count_start_letter(apparition_letter_dict, fist_letter):
         apparition_letter_dict[fist_letter]["start"] = 1
     return apparition_letter_dict
 
+
 def count_last_letter(apparition_letter_dict, last_letter):
     if last_letter in apparition_letter_dict:
         apparition_letter_dict[last_letter]["end"] += 1
     else:
         apparition_letter_dict[last_letter]["end"] = 1
     return apparition_letter_dict
+
 
 def make_principal_statistics(apparition_letter_dict, word_list_len):
     for letter in apparition_letter_dict:
@@ -90,6 +93,7 @@ def make_principal_statistics(apparition_letter_dict, word_list_len):
             apparition_letter_dict[letter]["end"] = data["end"] * 100 / word_list_len
 
     return apparition_letter_dict
+
 
 def make_other_statistics(apparition_letter_dict):
     for key in apparition_letter_dict:
@@ -102,23 +106,23 @@ def make_other_statistics(apparition_letter_dict):
     return apparition_letter_dict
 
 
-def generate_word(ratio, index_to_search):
-    generated_word_in_progress, key = add_first_letter(ratio)
+def generate_word(letters_predictability, index_to_search):
+    generated_word_in_progress, key = add_first_letter(letters_predictability)
 
     letter_proba = 0
-    data_to_search = ratio[key]["letter_predictability"]["-1"]
+    data_to_search = letters_predictability[key]["letter_predictability"]["-1"]
     last_keys = [key]
 
     return add_next_letters(key, data_to_search, last_keys, letter_proba, generated_word_in_progress, index_to_search)
 
 
-def add_first_letter(ratio):
+def add_first_letter(letters_predictability):
     generated_word_in_progress = ""
     current_number = 0
     random_end = random.randint(0, 100000000000000000)
-    for key in ratio:
-        if ratio[key]["end"] > 0:
-            current_number += ratio[key]["end"] * 1000000000000000
+    for key in letters_predictability:
+        if letters_predictability[key]["end"] > 0:
+            current_number += letters_predictability[key]["end"] * 1000000000000000
             if current_number >= random_end:
                 generated_word_in_progress += key
                 return generated_word_in_progress, key
@@ -149,28 +153,27 @@ def add_next_letters(key, data_to_search, last_keys, letter_proba, generated_wor
         last_keys, generated_word_in_progress = add_next_letter(data_to_search, last_keys, letter_proba,
                                                                 generated_word_in_progress, index_to_search)
 
-        data_to_search = ratio[last_keys[1]]["letter_predictability"]["-1"]
+        data_to_search = letters_predictability[last_keys[1]]["letter_predictability"]["-1"]
         last_keys = last_keys[1:3]
 
         start = 0
         start_random = random.randint(0, 100000000000000000)
-        if ratio[key]["start"] > 0:
-            start += ratio[key]["start"] * 1000000000000000
+        if letters_predictability[key]["start"] > 0:
+            start += letters_predictability[key]["start"] * 1000000000000000
             letter_should_start = start >= start_random
             if letter_should_start:
                 generated_word_in_progress += key
                 return "".join(reversed(generated_word_in_progress))
 
 
-def display_100_words(dic, index):
-    for i in range(0, 100):
+def display_words(dic, index, number_of_words):
+    for _ in range(0, number_of_words):
         print(generate_word(dic, index))
 
 
 if __name__ == '__main__':
-    french_word = ["chta", "xhta"]
-    french_word1 = get_array_from_txt("Data/data.txt")
-    index_to_search = 2  # ne pas changer
-    ratio = calculate_letter_ratio(french_word1, index_to_search)
-    generated_word = generate_word(ratio, index_to_search)
-    display_100_words(ratio, index_to_search)
+    french_words = get_array_from_txt("Data/data.txt")
+    # In this const, you can only set 1 or 2
+    INDEX_TO_SEARCH = 2
+    letters_predictability = calculate_letter_predictability(french_words, INDEX_TO_SEARCH)
+    display_words(letters_predictability, INDEX_TO_SEARCH, 100)
