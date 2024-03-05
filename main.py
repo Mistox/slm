@@ -38,13 +38,13 @@ def set_up_dico(dico, word, index_word, index_accurate_current, index_accurate):
 
 
 def save_data(dico_data):
-    with open('Data/data_clean.json', 'w') as f:
-        json.dump(dico_data, f)
+    with open('Data/data_clean.json', 'w', encoding='utf8') as f:
+        json.dump(dico_data, f, ensure_ascii=False)
 
 
 if __name__ == '__main__':
     array_words = get_array_from_txt()
     with open('Data/data_clean.json', 'r') as dico:
         dico_data = json.load(dico)
-    # prepare_dico(dico_data, array_words, 3)
+    prepare_dico(dico_data, array_words, 3)
     print(dico_data)
