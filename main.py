@@ -17,7 +17,7 @@ def prepare_dico(dico_data, tab_words, index_accurate):
         for index_letter in range(0, len(word)):
             set_up_dico(dico_data, word, index_letter + 1 - index_accurate, 1, index_accurate)
             index_letter += 1
-    save_data(dico_data) # uncomment to save the data
+    save_data(dico_data)  # uncomment to save the data
 
 
 def set_up_dico(dico, word, index_word, index_accurate_current, index_accurate):
@@ -65,11 +65,10 @@ def save_data(dico_data):
 #             if word[-1] in element:
 
 
-
 def generate_word(dico, index_accurate, max_length=10):
     word = ""
     current_dict = dico
-    #word = get_word(dico, word, index_accurate)
+    # word = get_word(dico, word, index_accurate)
     print()
     # while len(word) < max_length:
     return word
@@ -83,13 +82,20 @@ def generate_words(dico, index_accurate, num_words=5):
     return generated_words
 
 
+def get_data():
+    with open('Data/data_clean.json', 'w') as file:
+        json.dump({}, file, ensure_ascii=False)
+    with open('Data/data_clean.json', 'r') as file:
+        return json.load(file)
+
+
 if __name__ == '__main__':
     array_words = get_array_from_txt()
     # array_words = ['toto','titi','bonjour','mesure']
-    with open('Data/data_clean.json', 'r') as dico:
-        dico_data = json.load(dico)
+    dico_data = get_data()
     prepare_dico(dico_data, array_words, 3)
-    with open('Data/data_trained.json', 'w', encoding='utf8') as trained:  # uncomment to get the data trained in new file
+    with open('Data/data_trained.json', 'w',
+              encoding='utf8') as trained:  # uncomment to get the data trained in new file
         analyse_data(dico_data, 3)
         json.dump(dico_data, trained, ensure_ascii=False)
 
