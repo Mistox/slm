@@ -1,6 +1,6 @@
 # SLM project
 
-![release](https://img.shields.io/badge/release-1.0.0-blue)
+![release](https://img.shields.io/badge/release-2.0.0-blue)
 
 ---
 
