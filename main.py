@@ -1,4 +1,5 @@
 import json
+import random
 
 
 def get_array_from_txt():
@@ -16,17 +17,21 @@ def prepare_dico(dico_data, tab_words, index_accurate):
         for index_letter in range(0, len(word)):
             set_up_dico(dico_data, word, index_letter + 1 - index_accurate, 1, index_accurate)
             index_letter += 1
-    save_data(dico_data)
+    save_data(dico_data) # uncomment to save the data
 
 
 def set_up_dico(dico, word, index_word, index_accurate_current, index_accurate):
     if index_accurate_current == index_accurate:
         if index_word >= 0:
             if word[index_word] not in dico:
-                dico[word[index_word]] = {}
+                dico[word[index_word]] = 1
+            else:
+                dico[word[index_word]] += 1
         else:
             if '-' not in dico:
-                dico['-'] = {}
+                dico['-'] = 1
+            else:
+                dico['-'] += 1
     elif index_word < 0:
         if '-' not in dico:
             dico['-'] = {}
@@ -37,14 +42,58 @@ def set_up_dico(dico, word, index_word, index_accurate_current, index_accurate):
         return set_up_dico(dico[word[index_word]], word, index_word + 1, index_accurate_current + 1, index_accurate)
 
 
+def analyse_data(dico, index_accurate):
+    if index_accurate >= 1:
+        for element in dico.values():
+            if type(element) is dict:
+                if analyse_data(element, index_accurate - 1) == -1:
+                    nb_total_occurrence = sum(element.values())
+                    for key in element:
+                        element[key] = element[key] / nb_total_occurrence
+            else:
+                return -1
+
+
 def save_data(dico_data):
     with open('Data/data_clean.json', 'w', encoding='utf8') as f:
         json.dump(dico_data, f, ensure_ascii=False)
 
 
+# def get_word(dico, word, list_possibilities, index_accurate):
+#     if index_accurate >= 1:
+#         for element in dico.values():
+#             if word[-1] in element:
+
+
+
+def generate_word(dico, index_accurate, max_length=10):
+    word = ""
+    current_dict = dico
+    #word = get_word(dico, word, index_accurate)
+    print()
+    # while len(word) < max_length:
+    return word
+
+
+def generate_words(dico, index_accurate, num_words=5):
+    generated_words = []
+    for _ in range(num_words):
+        word = generate_word(dico, index_accurate)
+        generated_words.append(word)
+    return generated_words
+
+
 if __name__ == '__main__':
     array_words = get_array_from_txt()
+    # array_words = ['toto','titi','bonjour','mesure']
     with open('Data/data_clean.json', 'r') as dico:
         dico_data = json.load(dico)
     prepare_dico(dico_data, array_words, 3)
-    print(dico_data)
+    with open('Data/data_trained.json', 'w', encoding='utf8') as trained:  # uncomment to get the data trained in new file
+        analyse_data(dico_data, 3)
+        json.dump(dico_data, trained, ensure_ascii=False)
+
+    # with open('Data/data_trained.json', 'r') as dico:
+    #     dico_data = json.load(dico)
+    # list_possibilities = []
+    # generate_word(dico_data, list_possibilities, 3)
